@@ -163,11 +163,11 @@ struct OgaConfig : OgaAbstract {
     return std::unique_ptr<OgaConfig>(p);
   }
 
-  void PullFromGenerationConfig(onnx::genai::GenerationConfig config) {
+  void PullFromGenerationConfig(onnx::genai::Text2Text::GenerationConfig config) {
     OgaCheckResult(OgaPullFromGenerationConfig(this, config));
   }
 
-  void PushToGenerationConfig(onnx::genai::GenerationConfig* config) {
+  void PushToGenerationConfig(onnx::genai::Text2Text::GenerationConfig* config) {
     OgaCheckResult(OgaPushToGenerationConfig(this, config));
   }
 

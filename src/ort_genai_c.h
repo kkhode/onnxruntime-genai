@@ -18,6 +18,8 @@
 extern "C" {
 #endif
 
+#include "pipelines/text2text_pipeline.hpp"
+
 #ifdef _WIN32
 #ifdef BUILDING_ORT_GENAI_C
 #define OGA_EXPORT __declspec(dllexport)
@@ -237,9 +239,9 @@ OGA_EXPORT OgaResult* OGA_API_CALL OgaRuntimeSettingsSetHandle(OgaRuntimeSetting
  */
 OGA_EXPORT OgaResult* OGA_API_CALL OgaCreateConfig(const char* config_path, OgaConfig** out);
 
-OGA_EXPORT OgaResult* OGA_API_CALL OgaPullFromGenerationConfig(OgaConfig* oga_config, onnx::genai::GenerationConfig gen_config);
+OGA_EXPORT OgaResult* OGA_API_CALL OgaPullFromGenerationConfig(OgaConfig* oga_config, onnx::genai::Text2Text::GenerationConfig gen_config);
 
-OGA_EXPORT OgaResult* OGA_API_CALL OgaPushToGenerationConfig(OgaConfig* oga_config, onnx::genai::GenerationConfig* gen_config);
+OGA_EXPORT OgaResult* OGA_API_CALL OgaPushToGenerationConfig(OgaConfig* oga_config, onnx::genai::Text2Text::GenerationConfig* gen_config);
 
 /**
  * \brief Clear the list of providers in the given config

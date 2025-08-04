@@ -7,6 +7,8 @@ echo "------------ Syncing example headers to ORT GenAI src ------------"
 cd %BUILD_FOLDER%\onnxruntime-genai
 copy /y examples\c\include\ort_genai.h src\ort_genai.h
 copy /y examples\c\include\ort_genai_c.h src\ort_genai_c.h
+@REM copy /y src\ort_genai.h examples\c\include\ort_genai.h
+@REM copy /y src\ort_genai_c.h examples\c\include\ort_genai_c.h
 
 echo "------------ Syncing GenAI headers to ORT GenAI src & example ------------"
 cd %BUILD_FOLDER%\onnxruntime-genai

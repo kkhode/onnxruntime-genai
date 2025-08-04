@@ -42,9 +42,31 @@ private:
 
 class OrtGenAIText2TextPipeline : public Pipeline {
 public:
-    OrtGenAIText2TextPipeline(const std::filesystem::path& models_path) {
+    OrtGenAIText2TextPipeline(const std::filesystem::path& models_path, const std::vector<Device> devices) {
         ogaConfig = OgaConfig::Create(models_path.string().c_str());
-        *ogaConfig.PushToGenerationConfig(&genConfig);
+        (*ogaConfig).PushToGenerationConfig(&genConfig);
+        
+        (*ogaConfig).ClearProviders();
+        for (auto device : devices) {
+            if (device.identifier == "CPU") {
+                continue;
+            }
+            std::string provider;
+            std::map<std::string, const char*> providerOptions;
+            for (auto config : device.config) {
+                if (config.first == "ep") {
+                    provider = std::any_cast<const char*>(config.second);
+                }
+                else {
+                    providerOptions[config.first] = std::any_cast<const char*>(config.second);
+                }
+            }
+            (*ogaConfig).AppendProvider(provider.c_str());
+            for (auto option : providerOptions) {
+                (*ogaConfig).SetProviderOption(provider.c_str(), option.first.c_str(), option.second);
+            }
+        }
+
         ogaModel = OgaModel::Create(*ogaConfig);
 
         // Populate genConfig and device once mechanism to bubble up config info to user plumbed in
@@ -52,54 +74,12 @@ public:
     };
 
     GenerationConfig get_generation_config() const override {
-        *ogaConfig.PushToGenerationConfig(&genConfig);
         return genConfig;
     };
 
     void set_generation_config(const GenerationConfig& config) override {
+        (*ogaConfig).PullFromGenerationConfig(config);
         genConfig = config;
-        *ogaConfig.PullFromGenerationConfig(config);
-    };
-
-    const std::vector<Device> get_supported_devices() const override {
-        std::vector<Device> devices(3);
-        devices[0].identifier = "CPU";
-        devices[0].config["ep"] = "CPU";
-        devices[1].identifier = "GPU";
-        devices[1].config["ep"] = "cuda";
-        devices[1].config["enable_cuda_graph"] = "0";
-        devices[2].identifier = "NPU";
-        devices[2].config["ep"] = "OpenVINO";
-        devices[2].config["device_type"] = "NPU";
-        return devices;
-    }
-
-    Device get_device() const override {
-        return device;
-    };
-
-    void set_device(const Device& device) override {
-        this->device = device;
-        std::string provider;
-        std::map<std::string, const char*> providerOptions;
-        for (auto config: device.config) {
-            if (config.first == "ep") {
-                provider = std::any_cast<const char*>(config.second);
-            }
-            else {
-                providerOptions[config.first] = std::any_cast<const char*>(config.second);
-            }
-        }
-        if (provider == "follow_config") {
-            return;
-        }
-        else {
-            (*ogaConfig).ClearProviders();
-            (*ogaConfig).AppendProvider(provider.c_str());
-            for (auto option : providerOptions) {
-                (*ogaConfig).SetProviderOption(provider.c_str(), option.first.c_str(), option.second);
-            }
-        }
     };
 
     GenerationResult operator()(const GenerationInput& input) override {
@@ -135,8 +115,23 @@ namespace {
         Registrar() {
             PipelineFactory::GetInstance().Register(
                 "onnxruntime_genai",
-                [](const std::filesystem::path& models_path) {
-                    return std::make_shared<ort::genai::OrtGenAIText2TextPipeline>(models_path);
+                [](const std::filesystem::path& models_path, const std::vector<onnx::genai::Device> devices) {
+                    return std::make_shared<ort::genai::OrtGenAIText2TextPipeline>(models_path, devices);
+                }
+            );
+
+            DeviceFactory::GetInstance().Register(
+                "onnxruntime_genai",
+                []() {
+                    std::vector<Device> devices(2);
+                    devices[0].identifier = "CPU";
+                    devices[1].identifier = "NPU";
+                    devices[1].config["ep"] = "OpenVINO";
+                    devices[1].config["device_type"] = "NPU";
+                    devices[2].identifier = "GPU";
+                    devices[2].config["ep"] = "cuda";
+                    devices[2].config["enable_cuda_graph"] = "0";
+                  return devices;
                 }
             );
         }

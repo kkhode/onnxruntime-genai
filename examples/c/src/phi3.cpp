@@ -3,7 +3,6 @@
 #include <limits>
 #include <string>
 
-#include "pipelines\pipeline_factory.hpp"  // Use the factory instead of the direct OV GenAI header
 #include "ortgenai_text2text_pipeline.hpp"
 
 
@@ -18,7 +17,8 @@ int main(int argc, char* argv[]) try {
   std::string prompt;
 
   // Create the pipeline using the backend name provided as an argument
-  auto text2text_pipeline = PipelineFactory::GetInstance().Create(backend_name, models_path);
+  auto devices = DeviceFactory::GetInstance().Enumerate(backend_name);
+  auto text2text_pipeline = PipelineFactory::GetInstance().Create(backend_name, models_path, devices);
 
   std::cout << "Successfully created '" << backend_name << "' backend." << std::endl;
 
@@ -30,21 +30,6 @@ int main(int argc, char* argv[]) try {
   generation_config.sampling_config.top_k = 40;
   generation_config.sampling_config.rng_seed = 42;
   text2text_pipeline->set_generation_config(generation_config);
-
-  const std::vector<onnx::genai::Device> supported_devices = text2text_pipeline->get_supported_devices();
-  std::optional<onnx::genai::Device> selected_device;
-  for (auto d: supported_devices) {
-    if (device == d.identifier) {
-        selected_device = d;
-    }
-  }
-
-  if (selected_device) {
-    text2text_pipeline->set_device(*selected_device);
-  }
-  else {
-    std::cout << "Selected device is not supported. Continuing with defaults." << std::endl;
-  }
 
   std::cout << "Question:\n";
   while (std::getline(std::cin, prompt)) {

@@ -763,7 +763,7 @@ void SetSearchBool(Config::Search& search, std::string_view name, bool value) {
   }
 }
 
-void PullFromGenerationConfig(Config& config, onnx::genai::GenerationConfig gen_config) {
+void PullFromGenerationConfig(Config& config, onnx::genai::Text2Text::GenerationConfig gen_config) {
   config.search.max_length = static_cast<int>(gen_config.max_length);
   config.search.min_length = static_cast<int>(gen_config.min_new_tokens);
   for (int64_t tid : gen_config.eos_token_ids) {
@@ -783,7 +783,7 @@ void PullFromGenerationConfig(Config& config, onnx::genai::GenerationConfig gen_
   config.search.early_stopping = gen_config.beam_search_config.stop_criteria == gen_config.beam_search_config.StopCriteria::EARLY ? true: false;
 }
 
-void PushToGenerationConfig(Config& config, onnx::genai::GenerationConfig* gen_config) {
+void PushToGenerationConfig(Config& config, onnx::genai::Text2Text::GenerationConfig* gen_config) {
   gen_config->max_length = config.search.max_length;
   gen_config->min_new_tokens = config.search.min_length;
   for (int tid : config.model.eos_token_id) {
