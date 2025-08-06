@@ -128,9 +128,6 @@ namespace {
                     devices[1].identifier = "NPU";
                     devices[1].config["ep"] = "OpenVINO";
                     devices[1].config["device_type"] = "NPU";
-                    devices[2].identifier = "GPU";
-                    devices[2].config["ep"] = "cuda";
-                    devices[2].config["enable_cuda_graph"] = "0";
                   return devices;
                 }
             );

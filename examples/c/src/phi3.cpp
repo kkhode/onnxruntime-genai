@@ -33,7 +33,7 @@ int main(int argc, char* argv[]) try {
 
   std::cout << "Question:\n";
   while (std::getline(std::cin, prompt)) {
-    if (prompt == "exit") break;
+    if (prompt == "quit()") break;
     GenerationInput input(prompt);
     GenerationResult result = (*text2text_pipeline)(input);
     std::cout << result.text << std::endl;
